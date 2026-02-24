@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Juneteenth Weekend Experience</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-black via-neutral-900 to-black text-white min-h-screen">
+
+<div class="max-w-6xl mx-auto px-6 py-12 space-y-12">
+
+  <div class="text-center space-y-4">
+    <h1 class="text-5xl font-extrabold bg-gradient-to-r from-yellow-400 via-amber-500 to-yellow-300 bg-clip-text text-transparent">
+      Juneteenth Weekend Experience
+    </h1>
+    <p class="text-xl text-neutral-300">Urban Luxury • Brotherhood • Celebration</p>
+    <p class="text-neutral-400">June 18 – June 22 • Lizella, GA</p>
+    <p class="text-neutral-400">$475 per person • 20 Guest Exclusive</p>
+
+    <!-- AIRBNB LINK -->
+    <a href="https://www.airbnb.ca/rooms/1623974894493712064" target="_blank"
+       class="inline-block mt-2 text-yellow-400 underline hover:text-yellow-300">
+      View the Luxury Estate on Airbnb
+    </a>
+
+    <!-- PAYPAL LINK -->
+    <a href="https://www.paypal.com/paypalme/troyhw647/475" target="_blank"
+       class="inline-block mt-4 bg-yellow-500 text-black font-bold px-8 py-3 rounded-2xl shadow-xl hover:scale-105 transition">
+      Pay $475 via PayPal
+    </a>
+  </div>
+
+  <!-- IMAGE SPINNER (Replace image paths with your uploaded Airbnb photos in /images/) -->
+  <div class="relative h-96 rounded-3xl overflow-hidden border border-neutral-800 shadow-2xl">
+    <img id="spinner" class="w-full h-full object-cover" />
+  </div>
+
+  <!-- DESCRIPTION -->
+  <div class="bg-neutral-950 border border-neutral-800 rounded-3xl p-10 space-y-6">
+    <h2 class="text-3xl font-bold text-yellow-400">The Experience</h2>
+    <p>An elevated Juneteenth escape designed for connection, indulgence, and luxury living.</p>
+    <p>This experience is exclusively for Gay POC men. The weekend will be highly sexualized, with nudity and consensual sexual activity taking place throughout the day and evening.</p>
+    <p>Any disruptive arguments or aggressive behavior will result in you being asked to leave and your payment will be refunded.</p>
+    <p>$475 covers lodging (5 days / 4 nights) and shared food. BYOB or contribute to group liquor runs.</p>
+  </div>
+
+  <!-- SIGNUP -->
+  <div class="bg-neutral-950 border border-neutral-800 rounded-3xl p-10 space-y-6">
+    <h2 class="text-3xl font-bold text-yellow-400">Apply to Attend</h2>
+    <p class="text-sm text-neutral-400">Bottom: <span id="bottomCount">0</span>/5 • Vers: <span id="versCount">0</span>/5</p>
+    <form id="signup" class="space-y-4">
+      <input class="w-full p-3 rounded bg-black border border-neutral-700" placeholder="Full Name" id="name" required />
+      <input class="w-full p-3 rounded bg-black border border-neutral-700" placeholder="Email" id="email" required />
+      <select id="position" class="w-full p-3 rounded bg-black border border-neutral-700" required>
+        <option value="">Select Position</option>
+        <option value="Top">Top</option>
+        <option value="Bottom">Bottom</option>
+        <option value="Vers">Vers</option>
+      </select>
+      <button class="w-full bg-yellow-500 text-black font-bold py-3 rounded-2xl">Request Access</button>
+    </form>
+  </div>
+
+  <!-- ROOM SELECTION -->
+  <div class="bg-neutral-950 border border-neutral-800 rounded-3xl p-10 space-y-6">
+    <h2 class="text-3xl font-bold text-yellow-400">Sleeping Selection</h2>
+    <div id="rooms" class="space-y-6"></div>
+  </div>
+
+  <!-- GALLERY -->
+  <div class="bg-neutral-950 border border-neutral-800 rounded-3xl p-10 space-y-6">
+    <h2 class="text-3xl font-bold text-yellow-400">Who's Attending</h2>
+    <input type="file" id="photoUpload" accept="image/*" class="w-full" />
+    <div id="gallery" class="grid grid-cols-2 md:grid-cols-4 gap-6 mt-6"></div>
+  </div>
+
+  <!-- ADMIN LOGIN -->
+  <div class="bg-black border border-yellow-500 rounded-3xl p-10 space-y-4">
+    <h2 class="text-3xl font-bold text-yellow-400">Organizer Access</h2>
+    <input type="password" id="adminPass" placeholder="Admin Password"
+           class="w-full p-3 rounded bg-black border border-yellow-500" />
+    <button onclick="adminLogin()"
+            class="bg-yellow-500 text-black font-bold px-6 py-3 rounded">
+      Login
+    </button>
+    <div id="adminPanel" class="hidden mt-6 space-y-4"></div>
+  </div>
+
+</div>
+
+<script>
+
+/* ================= IMAGE SPINNER =================
+   Replace the filenames below with your actual uploaded Airbnb photos.
+   Place images inside a folder called /images next to this HTML file.
+*/
+
+const images = [
+  "images/1.avif",
+  "images/2.avif",
+  "images/3.avif",
+  "images/4.avif",
+  "images/5.avif"
+];
+
+let index = 0;
+const spinner = document.getElementById("spinner");
+spinner.src = images[0];
+setInterval(() => {
+  index = (index + 1) % images.length;
+  spinner.src = images[index];
+}, 3500);
+
+/* ================= POSITION CAPS ================= */
+
+const POSITION_CAP = 5;
+let attendees = JSON.parse(localStorage.getItem("attendees")) || [];
+
+function updateCounts() {
+  const bottomCount = attendees.filter(a => a.position === "Bottom").length;
+  const versCount = attendees.filter(a => a.position === "Vers").length;
+  document.getElementById("bottomCount").textContent = bottomCount;
+  document.getElementById("versCount").textContent = versCount;
+
+  const positionSelect = document.getElementById("position");
+  positionSelect.querySelector("option[value='Bottom']").disabled = bottomCount >= POSITION_CAP;
+  positionSelect.querySelector("option[value='Vers']").disabled = versCount >= POSITION_CAP;
+}
+
+updateCounts();
+
+
+document.getElementById("signup").addEventListener("submit", function(e) {
+  e.preventDefault();
+  const name = document.getElementById("name").value;
+  const email = document.getElementById("email").value;
+  const position = document.getElementById("position").value;
+
+  const bottomCount = attendees.filter(a => a.position === "Bottom").length;
+  const versCount = attendees.filter(a => a.position === "Vers").length;
+
+  if (position === "Bottom" && bottomCount >= POSITION_CAP) return alert("Bottom capacity reached");
+  if (position === "Vers" && versCount >= POSITION_CAP) return alert("Vers capacity reached");
+
+  attendees.push({ name, email, position });
+  localStorage.setItem("attendees", JSON.stringify(attendees));
+  updateCounts();
+  alert("Application submitted");
+});
+
+/* ================= ROOMS ================= */
+
+const roomsData = [
+  { name: "Master Bedroom", beds: 2 },
+  { name: "Bedroom 2", beds: 2 },
+  { name: "Bedroom 3", beds: 2 },
+  { name: "Bedroom 4", beds: 4 },
+  { name: "Bedroom 5", beds: 2 },
+  { name: "Bedroom 6", beds: 4 },
+  { name: "Studio", beds: 3 }
+];
+
+const roomsContainer = document.getElementById("rooms");
+let selectedBeds = JSON.parse(localStorage.getItem("selectedBeds")) || {};
+
+function renderRooms() {
+  roomsContainer.innerHTML = "";
+  roomsData.forEach(room => {
+    const roomDiv = document.createElement("div");
+    roomDiv.innerHTML = `<h3 class='text-yellow-400 mb-2'>${room.name}</h3>`;
+    const bedWrap = document.createElement("div");
+    bedWrap.className = "flex flex-wrap gap-3";
+
+    for (let i = 1; i <= room.beds; i++) {
+      const key = `${room.name}-Bed-${i}`;
+      const btn = document.createElement("button");
+      btn.className = "px-4 py-2 rounded-xl border border-neutral-700";
+      btn.textContent = selectedBeds[key] || `Bed ${i}`;
+
+      if (selectedBeds[key]) {
+        btn.classList.add("bg-yellow-500", "text-black");
+      }
+
+      btn.onclick = () => {
+        const name = document.getElementById("name").value;
+        if (!name) return alert("Enter your name first");
+        if (selectedBeds[key] && selectedBeds[key] !== name) return;
+        selectedBeds[key] = selectedBeds[key] === name ? null : name;
+        localStorage.setItem("selectedBeds", JSON.stringify(selectedBeds));
+        renderRooms();
+      };
+
+      bedWrap.appendChild(btn);
+    }
+
+    roomDiv.appendChild(bedWrap);
+    roomsContainer.appendChild(roomDiv);
+  });
+}
+
+renderRooms();
+
+/* ================= ADMIN ================= */
+
+const ADMIN_PASSWORD = "TroyVIP2026";
+
+function adminLogin() {
+  const input = document.getElementById("adminPass").value;
+  if (input === ADMIN_PASSWORD) {
+    const panel = document.getElementById("adminPanel");
+    panel.classList.remove("hidden");
+    panel.innerHTML = `
+      <p class='text-green-400 font-semibold'>Admin Mode Active</p>
+      <p>Total Attendees: ${attendees.length}</p>
+      <button onclick="resetAll()" class="bg-red-600 text-white px-4 py-2 rounded">Reset All Data</button>
+    `;
+  } else {
+    alert("Incorrect password");
+  }
+}
+
+function resetAll() {
+  if (!confirm("Are you sure you want to reset everything?")) return;
+  localStorage.clear();
+  location.reload();
+}
+
+/* ================= PHOTO GALLERY ================= */
+
+const gallery = document.getElementById("gallery");
+const photoUpload = document.getElementById("photoUpload");
+
+photoUpload.addEventListener("change", function(e) {
+  const file = e.target.files[0];
+  const name = document.getElementById("name").value;
+  if (!file || !name) return;
+  const reader = new FileReader();
+  reader.onload = function(event) {
+    const div = document.createElement("div");
+    div.innerHTML = `
+      <img src="${event.target.result}" class="w-full h-40 object-cover rounded-2xl border border-neutral-800" />
+      <p class="mt-2 text-center">${name}</p>
+    `;
+    gallery.appendChild(div);
+  };
+  reader.readAsDataURL(file);
+});
+
+</script>
+
+</body>
+</html>
